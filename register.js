@@ -4,6 +4,11 @@
 // Complete interface translation; published song titles and lyrics stay original.
 // ==========================================================
 const BMS_TRANSLATIONS = {
+  "Ein Blick zurück, ein Blick nach vorne: über Hoffnung, Menschlichkeit und den Mut, weiterzugehen.": "A look back and a look ahead: about hope, humanity and the courage to keep going.",
+  "▶ MUSIKVIDEO ANSEHEN": "▶ WATCH MUSIC VIDEO",
+  "AKTUELLE SINGLE:": "LATEST SINGLE:",
+  "← ZURÜCK ZUM RELEASE": "← BACK TO RELEASE",
+
   "Song suchen …": "Search songs …",
   "Ein energiegeladener Halloween-Rock-Song mit Augenzwinkern.": "An energetic Halloween rock song with a playful twist.",
   "Über Gefühle und Geschichten, die anderen verborgen bleiben.": "About feelings and stories hidden from others.",
@@ -343,11 +348,21 @@ const initial=location.hash.slice(1);if(tabs.some(t=>t.dataset.panel===initial))
     const sourceCopy = sourceCard.querySelector('.music-card-copy');
     if (!sourceCopy) return;
     const copy = sourceCopy.cloneNode(true);
+    // Keep cloned music-card text reversible when changing DE/EN or rotating in EN.
+    const sourceWalker=document.createTreeWalker(sourceCopy,NodeFilter.SHOW_TEXT);
+    const copyWalker=document.createTreeWalker(copy,NodeFilter.SHOW_TEXT);
+    let sourceText,copyText;
+    while((sourceText=sourceWalker.nextNode())&&(copyText=copyWalker.nextNode())){
+      const original=bmsOriginalText.get(sourceText)??sourceText.nodeValue;
+      bmsOriginalText.set(copyText,original);
+      const translated=BMS_TRANSLATIONS[original.trim()];
+      copyText.nodeValue=bmsLanguage==='en'&&translated?original.replace(original.trim(),translated):original;
+    }
     copy.classList.remove('music-card-copy');
     copy.querySelectorAll('[data-player-open]').forEach(button => {
       button.addEventListener('click', event => {
         event.preventDefault();
-        sourceCard.querySelector('[data-player-open]')?.click();
+        [...sourceCard.querySelectorAll('[data-player-open]')].find(x=>x.dataset.videoId===button.dataset.videoId && x.dataset.playlistId===button.dataset.playlistId)?.click();
       });
     });
     info.appendChild(copy);
@@ -632,7 +647,8 @@ const initial=location.hash.slice(1);if(tabs.some(t=>t.dataset.panel===initial))
     {y:'2026',t:'single',d:'14.02.2026',n:'Heute bleib ich',m:'Single · 3:24',c:'assets/archive/heute-bleib-ich.jpg'},
     {y:'2026',t:'album',d:'2026',n:'THE WORLD SONG',m:'Projekt · 10 Sprachversionen',c:'assets/worldsong/worldsong-main.png'},
     {y:'2026',t:'single',d:'14.09.2026',n:'Look at You (2026 Version)',m:'Single · Neuinterpretation',c:'assets/releases/look-at-you-2026.png'},
-    {y:'2026',t:'single',d:'29.09.2026',n:"If It Doesn't Come from the Heart (2026 Version)",m:'Single · Soft Rock · Neuinterpretation',c:'assets/releases/if-it-doesnt-come-from-the-heart-2026.png'}
+    {y:'2026',t:'single',d:'29.09.2026',n:"If It Doesn't Come from the Heart (2026 Version)",m:'Single · Soft Rock · Neuinterpretation',c:'assets/releases/if-it-doesnt-come-from-the-heart-2026.png'},
+    {y:'2026',t:'single',d:'11.12.2026',n:"Das Beste liegt noch vor uns",m:'Single · Cinematic Orchestral Soul-Pop',c:"songs/das-beste-liegt-noch-vor-uns/cover.jpg"}
   ];
   let filter='all',page=0;
   const count=document.getElementById('archiveCatalogCount'),pages=document.getElementById('archiveCatalogPages');
@@ -761,6 +777,7 @@ const initial=location.hash.slice(1);if(tabs.some(t=>t.dataset.panel===initial))
   const date=document.getElementById("release-duo-date"),genre=document.getElementById("release-duo-genre"),status=document.querySelector(".release-status");
   let active=0,startX=null,dragged=false;
   const releases={
+    beste:{"title":"DAS BESTE LIEGT NOCH VOR UNS","label":{"de":"DEUTSCH","en":"GERMAN"},"video":"JsHV5RM3UFY","cover":"songs/das-beste-liegt-noch-vor-uns/cover.jpg","details":"songs/das-beste-liegt-noch-vor-uns/","date":"11.12.2026","genre":"CINEMATIC ORCHESTRAL SOUL-POP","teaser":{"de":"Ein Blick zurück, ein Blick nach vorne: über Hoffnung, Menschlichkeit und den Mut, weiterzugehen.","en":"A look back and a look ahead: about hope, humanity and the courage to keep going."},"story":{"de":["Wenn ein Jahr zu Ende geht, schauen wir zurück auf das, was uns geprägt hat: auf schöne Momente, schwierige Tage und Menschen, die uns auf unserem Weg begleitet haben.","Die Vergangenheit können wir nicht ändern. Doch wir können entscheiden, wie wir mit ihr umgehen und was wir aus den Erfahrungen für unsere Zukunft mitnehmen. Der Song erinnert daran, wie wertvoll gemeinsame Zeit, Menschlichkeit und die kleinen Dinge sind, die im Alltag so leicht in den Hintergrund geraten.","Für diesen Text habe ich mich bewusst für eine große Orchesterfassung mit Hintergrundgesang entschieden. Die Musik soll die Botschaft tragen und aus dem Rückblick einen kraftvollen Blick nach vorne machen.","„Das Beste liegt noch vor uns“ ist ein Song über Hoffnung und Zuversicht. Auch wenn nicht jeder Tag einfach war, ist unsere Geschichte noch nicht zu Ende."],"en":["As a year draws to a close, we look back at the things that shaped us: the beautiful moments, the difficult days and the people who accompanied us along the way.","We cannot change the past, but we can decide how to deal with it and what to take from our experiences into the future. The song is a reminder of how valuable shared time, humanity and the little things are that so easily fade into the background of everyday life.","For these lyrics, I deliberately chose a grand orchestral arrangement with backing vocals. The music is intended to carry the message, turning reflection into a powerful look ahead.","“Das Beste liegt noch vor uns” (The Best Is Yet to Come) is a song about hope and optimism. Even if not every day has been easy, our story is not over yet."]},"streaming":{"de":"<a class=\"stream-link youtube\" href=\"https://youtu.be/JsHV5RM3UFY\" target=\"_blank\" rel=\"noopener\"><span><span class=\"brand-icon\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"1\" y=\"4\" width=\"22\" height=\"16\" rx=\"5\" fill=\"#FF0033\"/><path d=\"M10 8l6 4-6 4z\" fill=\"white\"/></svg></span> YouTube · Musikvideo ↗</span></a><a class=\"stream-link spotify\" href=\"https://open.spotify.com/intl-de/artist/09eT60Cg6jTwA2iIbJux17\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"brand-icon\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"11\" fill=\"#1ED760\"/><path d=\"M5.5 9c5-1.5 9.7-1 13.3 1.2M6.3 12c4.3-1.2 8.6-.7 11.7 1M7.1 15c3.5-.9 7-.5 9.6.9\" fill=\"none\" stroke=\"#092017\" stroke-width=\"1.7\" stroke-linecap=\"round\"/></svg></span> Spotify · Künstlerprofil ↗</span></a><a class=\"stream-link amazon\" href=\"https://music.amazon.it/albums/B0HVQTCBK7\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"brand-icon\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><text x=\"4\" y=\"17\" font-size=\"18\" font-family=\"Arial\" font-weight=\"bold\" fill=\"white\">a</text><path d=\"M5 19q7 4 15-1\" fill=\"none\" stroke=\"#FF9900\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></span> Amazon Music · Single (IT) ↗</span></a>","en":"<a class=\"stream-link youtube\" href=\"https://youtu.be/JsHV5RM3UFY\" target=\"_blank\" rel=\"noopener\"><span><span class=\"brand-icon\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"1\" y=\"4\" width=\"22\" height=\"16\" rx=\"5\" fill=\"#FF0033\"/><path d=\"M10 8l6 4-6 4z\" fill=\"white\"/></svg></span> YouTube · Music video ↗</span></a><a class=\"stream-link spotify\" href=\"https://open.spotify.com/intl-de/artist/09eT60Cg6jTwA2iIbJux17\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"brand-icon\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"11\" fill=\"#1ED760\"/><path d=\"M5.5 9c5-1.5 9.7-1 13.3 1.2M6.3 12c4.3-1.2 8.6-.7 11.7 1M7.1 15c3.5-.9 7-.5 9.6.9\" fill=\"none\" stroke=\"#092017\" stroke-width=\"1.7\" stroke-linecap=\"round\"/></svg></span> Spotify · Artist profile ↗</span></a><a class=\"stream-link amazon\" href=\"https://music.amazon.it/albums/B0HVQTCBK7\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"brand-icon\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><text x=\"4\" y=\"17\" font-size=\"18\" font-family=\"Arial\" font-weight=\"bold\" fill=\"white\">a</text><path d=\"M5 19q7 4 15-1\" fill=\"none\" stroke=\"#FF9900\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></span> Amazon Music · Single (IT) ↗</span></a>"},"newest":true},
     dead:{title:'THE DEAD ARE DANCING BLACKMAGIC',label:{de:'HALLOWEEN ROCK',en:'HALLOWEEN ROCK'},video:'XwZfMur9el0',cover:'songs/the-dead-are-dancing/cover.jpg',details:'songs/the-dead-are-dancing/',date:'17.10.2026',genre:'HALLOWEEN ROCK',teaser:{de:'Ein energiegeladener Halloween-Rock-Song mit Augenzwinkern.',en:'An energetic Halloween rock anthem with a playful twist.'}},
     never:{title:'WHAT WE NEVER SEE',label:{de:'EMOTIONAL POP',en:'EMOTIONAL POP'},video:'42e9VnnW1_o',cover:'songs/what-we-never-see/cover.jpg',details:'songs/what-we-never-see/',date:'17.10.2026',genre:'EMOTIONAL POP',teaser:{de:'Über Gefühle und Geschichten, die anderen verborgen bleiben.',en:'About feelings and stories that remain hidden from others.'}},
     fly:{title:"LET'S FLY",label:{de:'ROMANTIC POP',en:'ROMANTIC POP'},video:'Iacirpfx4Qk',cover:'songs/lets-fly/cover.png',details:'songs/lets-fly/',date:'17.10.2026',genre:'ROMANTIC POP',teaser:{de:'Ein romantischer Song über Nähe, Vertrauen und gemeinsame Träume.',en:'A romantic song about closeness, trust and shared dreams.'}},
@@ -780,7 +797,9 @@ const initial=location.hash.slice(1);if(tabs.some(t=>t.dataset.panel===initial))
     title.textContent=r.title; language.textContent=r.label[lang]||r.label.de; teaser.textContent=r.teaser[lang]||r.teaser.de;
     if(date)date.textContent=r.date||'29.09.2026';if(genre)genre.textContent=r.genre||'SOFT ROCK';
     const version=document.querySelector('.release-version');if(version)version.textContent=r.date?'SINGLE · 2026':'2026 VERSION';
-    if(status)status.textContent=lang==='en'?'NEW RELEASE · 17 OCT 2026 · 3 SONGS':'NEW RELEASE · 17.10.2026 · 3 SONGS';
+    if(status)status.textContent=(r.newest?'NEW RELEASE':'RELEASE')+' · '+(r.date||'29.09.2026');
+    const eyebrow=root.querySelector('.release-eyebrow');if(eyebrow)eyebrow.textContent=r.newest?'NEW RELEASE':'RELEASE';
+    play.textContent=r.newest?(lang==='en'?'▶ WATCH MUSIC VIDEO':'▶ MUSIKVIDEO ANSEHEN'):(lang==='en'?'▶ LISTEN TO SONG':'▶ SONG ANHÖREN');
     play.dataset.videoId=r.video;play.dataset.playerTitle=r.title+(r.date?'':' (2026 Version)');play.dataset.playerCover=r.cover;
     details.href=r.details;
   }
@@ -804,11 +823,14 @@ const initial=location.hash.slice(1);if(tabs.some(t=>t.dataset.panel===initial))
     const r=current();if(!r.date)return;
     event.stopImmediatePropagation();
     const modal=document.getElementById('release-modal'),content=document.getElementById('release-modal-content');
-    const lang=window.bmsLanguage||'de';
+    const lang=bmsLanguage||'de';
     const heading=button.dataset.releaseModal==='story'?(lang==='en'?'THE STORY BEHIND THE SONG':'DIE GESCHICHTE HINTER DEM SONG'):(lang==='en'?'LISTEN & DISCOVER':'HÖREN & ENTDECKEN');
+    const isStory=button.dataset.releaseModal==='story';
     const description=r.teaser[lang]||r.teaser.de;
+    const paragraphs=x=>x.map(p=>'<p>'+p+'</p>').join('');
+    const extra=r.newest?(isStory?paragraphs(r.story[lang]):'<div class="release-stream-list">'+r.streaming[lang]+'</div>'):(!isStory&&r.video==='42e9VnnW1_o'?'<p><a href="https://youtu.be/7J9Ei08ZhSI" target="_blank" rel="noopener noreferrer">'+(lang==='en'?'WATCH MUSIC VIDEO ↗':'MUSIKVIDEO ANSEHEN ↗')+'</a></p>':'');
     const action=lang==='en'?'OPEN FULL SONG DETAILS →':'ALLE SONGDETAILS ÖFFNEN →';
-    content.innerHTML=`<div class="release-modal-content"><p class="eyebrow">${heading}</p><h2 id="release-modal-title">${r.title}</h2><p>${description}</p><p><a href="${r.details}" class="release-play" style="display:inline-block;text-decoration:none;padding:14px 22px">${action}</a></p></div>`;
+    content.innerHTML=`<div class="release-modal-content"><p class="eyebrow">${heading}</p><h2 id="release-modal-title">${r.title}</h2><p>${description}</p>${extra}<p><a href="${r.details}" class="release-play" style="display:inline-block;text-decoration:none;padding:14px 22px">${action}</a></p></div>`;
     modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.classList.add('release-modal-open');
   },true));
   render();
